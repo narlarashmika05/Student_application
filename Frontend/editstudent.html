@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edit Student</title>
+
+<style>
+
+body{
+    font-family:Arial,sans-serif;
+    background:#f2f2f2;
+}
+
+.container{
+    width:400px;
+    margin:50px auto;
+    background:white;
+    padding:30px;
+    border-radius:10px;
+    box-shadow:0px 0px 10px gray;
+}
+
+h2{
+    text-align:center;
+    color:darkcyan;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin-bottom:15px;
+    box-sizing:border-box;
+}
+
+button{
+    width:100%;
+    padding:10px;
+    background:darkcyan;
+    color:white;
+    border:none;
+    cursor:pointer;
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h2>Edit Student</h2>
+<label>Name:</label>
+<input type="text" id="name">
+<label>Roll No:</label>
+<input type="text" id="rollno">
+<label>Branch:</label>
+<input type="text" id="branch">
+<label>CGPA:</label>
+<input type="text" id="cgpa">
+
+<button onclick="updateStudent()">
+Update Student
+</button>
+
+</div>
+
+<script>
+let id = localStorage.getItem("studentId");
+
+fetch(`http://localhost:8081/api/students/${id}`)
+.then(response => response.json())
+.then(student => {
+
+    document.getElementById("name").value = student.name;
+    document.getElementById("rollno").value = student.rollno;
+    document.getElementById("branch").value = student.branch;
+    document.getElementById("cgpa").value = student.cgpa;
+});
+function updateStudent(){
+
+    fetch(`http://localhost:8081/api/students/${id}`,{
+
+        method:"PUT",
+        headers:{
+            "Content-Type":"application/json"
+        },
+        body:JSON.stringify({
+            name:document.getElementById("name").value,
+            rollno:document.getElementById("rollno").value,
+            branch:document.getElementById("branch").value,
+            cgpa:document.getElementById("cgpa").value
+        })
+    })
+    .then(response=>response.text())
+    .then(data=>{
+        alert(data);
+        window.location.href="viewstudent.html";
+    });
+}
+</script>
+
+</body>
+</html>

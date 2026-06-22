@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Students</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+        }
+
+        .container {
+            width: 80%;
+            margin: 50px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px gray;
+        }
+
+        h1 {
+            text-align: center;
+            color: darkcyan;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: darkcyan;
+            color: white;
+            padding: 12px;
+        }
+
+        td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #ccc;
+        }
+
+        .edit-btn {
+            background: orange;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            cursor: pointer;
+        }
+
+        .delete-btn {
+            background: red;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            cursor: pointer;
+        }
+
+        .add-btn {
+            display: block;
+            margin: 20px auto;
+            padding: 10px 20px;
+            background: darkcyan;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Student Details</h1>
+
+        <table id="studentTable">
+
+            <tr>
+                <th>Name</th>
+                <th>Roll No</th>
+                <th>Branch</th>
+                <th>CGPA</th>
+                <th>Edit</th>
+                <th>Delete</th>
+            </tr>
+
+        </table>
+
+        <button class="add-btn" onclick="window.location.href='addstudent.html'">
+            Add Student
+        </button>
+
+    </div>
+
+    <script>
+
+        displayStudents();
+
+        function displayStudents() {
+
+            fetch("http://localhost:8081/api/students")
+                .then(response => response.json())
+                .then(students => {
+
+                    let table =
+                        document.getElementById("studentTable");
+
+                    students.forEach((student) => {
+
+                        let row = table.insertRow();
+
+                        row.insertCell(0).innerHTML = student.name;
+                        row.insertCell(1).innerHTML = student.rollno;
+                        row.insertCell(2).innerHTML = student.branch;
+                        row.insertCell(3).innerHTML = student.cgpa;
+                        row.insertCell(4).innerHTML =
+                            `<button onclick="editStudent(${student.id})">Edit</button>`;
+                        row.insertCell(5).innerHTML =
+                            `<button onclick="deleteStudent(${student.id})">Delete</button>`;;
+                    });
+
+                });
+        }
+
+
+        function deleteStudent(id) {
+
+            if (confirm("Are you sure?")) {
+
+                fetch(`http://localhost:8081/api/students/${id}`, {
+                    method: "DELETE"
+                })
+                    .then(response => response.text())
+                    .then(data => {
+                        alert(data);
+                        location.reload();
+                    })
+                    .catch(error => {
+                        console.log(error);
+                    });
+            }
+        }
+
+        function editStudent(id){
+
+    localStorage.setItem("studentId", id);
+
+    window.location.href = "editstudent.html";
+}
+    </script>
+</body>
+</html>
